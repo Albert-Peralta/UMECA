@@ -462,7 +462,7 @@ export default function ReporteDiario() {
             </div>
 
             {/* ── Vista propia: SUPERVISION / EVALUADOR_RIESGO (y extras) ─── */}
-            {todasAreas.length > 0 && !esAdmin && (
+            {todasAreas.length > 0 && !esAdmin && !esCorr && (
                 <div className="rd-card rd-card-form">
                     <div className="rd-card-titulo">
                         <i className="bi bi-bar-chart-fill" />
