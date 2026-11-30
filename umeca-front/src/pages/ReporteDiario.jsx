@@ -25,6 +25,7 @@ const CAMPOS_SUPERVISION = [
     { key: 'calendarioSuper',          label: 'Calendario',                          manual: true },
     { key: 'capturaCarpetas',          label: 'Captura de carpetas',                 manual: true },
     { key: 'capturaOficiosImposicion', label: 'Captura de oficios de imposición',    manual: true },
+    { key: 'cierreCarpetas',           label: 'Cierre de carpetas',                  manual: true },
 ];
 
 const CAMPOS_EVALUACION = [
@@ -41,7 +42,6 @@ const CAMPOS_EVALUACION = [
     { key: 'calendarioEval',               label: 'Calendario',                        manual: true },
     { key: 'capturaCarpetasEval',          label: 'Captura de carpetas',               manual: true },
     { key: 'capturaOficiosImposicionEval', label: 'Captura de oficios de imposición',  manual: true },
-    { key: 'cierreCarpetas',               label: 'Cierre de carpetas',                manual: true },
 ];
 
 const CAMPOS_CORRESPONDENCIA = [
