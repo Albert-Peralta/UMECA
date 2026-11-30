@@ -1,46 +1,47 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { getReporteAutomatico, getReporteConsolidado, getHistorialPorUsuario } from '../api/seguimientosApi';
+import { getReporteConsolidado, getHistorialPorUsuario } from '../api/seguimientosApi';
 import { getMiReportePorFecha, actualizarOficiosRegistro, actualizarCampoManual, actualizarObservaciones, getConsolidado as getConsolidadoRD, getListaReportes } from '../api/reporteDiarioApi';
 import './ReporteDiario.css';
 
 // ── Definición de campos por sección ─────────────────────────────────────────
 
 const CAMPOS_SUPERVISION = [
-    { key: 'oficiosEmitidosCSP',      label: 'Oficios emitidos de CSP',            tipo: 'OFICIO_CSP' },
-    { key: 'oficiosEmitidosDiversos', label: 'Oficios emitidos diversos',           tipo: 'OFICIO_DIVERSO' },
-    { key: 'reportesIncumplimiento',  label: 'Reportes de incumplimiento',          tipo: 'REPORTE_INCUMPLIMIENTO' },
-    { key: 'reportesNoPresentacion',  label: 'Reportes de no presentación',         tipo: 'REPORTE_NO_PRESENTACION' },
-    { key: 'solicitudesColaboracion', label: 'Solicitudes de colaboración',         tipo: 'SOLICITUD_COLABORACION' },
-    { key: 'solicitudesInfoJuez',     label: 'Solicitudes de información al Juez',  tipo: 'SOLICITUD_INFO_JUEZ' },
-    { key: 'solicitudesInfoMP',       label: 'Solicitudes de información al M.P.',  tipo: 'SOLICITUD_INFO_MP' },
-    { key: 'informeFinal',            label: 'Informe final',                       tipo: 'INFORME_FINAL' },
-    { key: 'canalizaciones',          label: 'Canalizaciones',                      tipo: 'CANALIZACION' },
-    { key: 'visitasDomiciliarias',    label: 'Visitas domiciliarias',               tipo: 'VISITA_DOMICILIARIA' },
-    { key: 'audienciasTTA',           label: 'Audiencias TTA',                      tipo: null, manual: true },
-    { key: 'llamadasTelefonicas',     label: 'Llamadas telefónicas',                tipo: 'LLAMADA_TELEFONICA' },
-    { key: 'firmasRecabadasSuper',    label: 'Firmas recabadas',                    tipo: null, manual: true },
-    { key: 'entrevistaEncuadreSuper', label: 'Entrevista de encuadre',              tipo: null, manual: true },
-    { key: 'calendarioSuper',         label: 'Calendario',                          tipo: null, manual: true },
-    { key: 'capturaCarpetas',         label: 'Captura de carpetas',                 tipo: null, manual: true },
-    { key: 'capturaOficiosImposicion',label: 'Captura de oficios de imposición',    tipo: null, manual: true },
+    { key: 'oficiosEmitidosCSP',       label: 'Oficios emitidos de CSP',            manual: true },
+    { key: 'oficiosEmitidosDiversos',  label: 'Oficios emitidos diversos',           manual: true },
+    { key: 'reportesIncumplimiento',   label: 'Reportes de incumplimiento',          manual: true },
+    { key: 'reportesNoPresentacion',   label: 'Reportes de no presentación',         manual: true },
+    { key: 'solicitudesColaboracion',  label: 'Solicitudes de colaboración',         manual: true },
+    { key: 'solicitudesInfoJuez',      label: 'Solicitudes de información al Juez',  manual: true },
+    { key: 'solicitudesInfoMP',        label: 'Solicitudes de información al M.P.',  manual: true },
+    { key: 'informeFinal',             label: 'Informe final',                       manual: true },
+    { key: 'canalizaciones',           label: 'Canalizaciones',                      manual: true },
+    { key: 'visitasDomiciliarias',     label: 'Visitas domiciliarias',               manual: true },
+    { key: 'audienciasTTA',            label: 'Audiencias TTA',                      manual: true },
+    { key: 'llamadasTelefonicas',      label: 'Llamadas telefónicas',                manual: true },
+    { key: 'firmasRecabadasSuper',     label: 'Firmas recabadas',                    manual: true },
+    { key: 'entrevistaEncuadreSuper',  label: 'Entrevista de encuadre',              manual: true },
+    { key: 'calendarioSuper',          label: 'Calendario',                          manual: true },
+    { key: 'capturaCarpetas',          label: 'Captura de carpetas',                 manual: true },
+    { key: 'capturaOficiosImposicion', label: 'Captura de oficios de imposición',    manual: true },
 ];
 
 const CAMPOS_EVALUACION = [
-    { key: 'oficiosRegistros',         label: 'Oficios de registros',         tipo: null, manual: true },
-    { key: 'opinionTecnicaFC',         label: 'Opinión técnica F.C.',          tipo: null, manual: true },
-    { key: 'opinionTecnicaFF',         label: 'Opinión técnica F.F.',          tipo: null, manual: true },
-    { key: 'negacionesFC',             label: 'Negaciones F.C.',               tipo: null, manual: true },
-    { key: 'negacionesFF',             label: 'Negaciones F.F.',               tipo: null, manual: true },
-    { key: 'informesFC',               label: 'Informes F.C.',                 tipo: null, manual: true },
-    { key: 'informesFF',               label: 'Informes F.F.',                 tipo: null, manual: true },
-    { key: 'firmasRecabadasEval',      label: 'Firmas recabadas',              tipo: null, manual: true },
-    { key: 'entrevistaEncuadreEval',   label: 'Entrevista de encuadre',        tipo: null, manual: true },
-    { key: 'entrevistaEvaluacionEval', label: 'Entrevista de evaluación',      tipo: null, manual: true },
-    { key: 'calendarioEval',           label: 'Calendario',                    tipo: null, manual: true },
-    { key: 'capturaCarpetasEval',      label: 'Captura de carpetas',           tipo: null, manual: true },
-    { key: 'capturaOficiosImposicionEval', label: 'Captura de oficios de imposición', tipo: null, manual: true },
+    { key: 'oficiosRegistros',             label: 'Oficios de registros',              manual: true },
+    { key: 'opinionTecnicaFC',             label: 'Opinión técnica F.C.',              manual: true },
+    { key: 'opinionTecnicaFF',             label: 'Opinión técnica F.F.',              manual: true },
+    { key: 'negacionesFC',                 label: 'Negaciones F.C.',                   manual: true },
+    { key: 'negacionesFF',                 label: 'Negaciones F.F.',                   manual: true },
+    { key: 'informesFC',                   label: 'Informes F.C.',                     manual: true },
+    { key: 'informesFF',                   label: 'Informes F.F.',                     manual: true },
+    { key: 'firmasRecabadasEval',          label: 'Firmas recabadas',                  manual: true },
+    { key: 'entrevistaEncuadreEval',       label: 'Entrevista de encuadre',            manual: true },
+    { key: 'entrevistaEvaluacionEval',     label: 'Entrevista de evaluación',          manual: true },
+    { key: 'calendarioEval',               label: 'Calendario',                        manual: true },
+    { key: 'capturaCarpetasEval',          label: 'Captura de carpetas',               manual: true },
+    { key: 'capturaOficiosImposicionEval', label: 'Captura de oficios de imposición',  manual: true },
+    { key: 'cierreCarpetas',               label: 'Cierre de carpetas',                manual: true },
 ];
 
 const CAMPOS_CORRESPONDENCIA = [
@@ -61,12 +62,14 @@ const TODOS_CAMPOS = [...CAMPOS_SUPERVISION, ...CAMPOS_EVALUACION, ...CAMPOS_COR
 
 const ZONAS = ['XOCHITEPEC', 'CUAUTLA', 'JOJUTLA'];
 
-// Convierte la respuesta del backend (Map<TipoActividad,Long>) a un objeto { key: count }
-const mapearCuentas = (data) => {
-    const out = Object.fromEntries(TODOS_CAMPOS.map(c => [c.key, 0]));
-    TODOS_CAMPOS.forEach(c => { if (c.tipo && data[c.tipo] != null) out[c.key] = data[c.tipo]; });
-    return out;
+// Área por defecto según rol
+const AREA_DEFAULT = {
+    SUPERVISION:    'SUPERVISION',
+    EVALUADOR_RIESGO: 'EVALUACION',
+    CORRESPONDENCIA:  'CORRESPONDENCIA',
 };
+
+const mapearCuentas = () => Object.fromEntries(TODOS_CAMPOS.map(c => [c.key, 0]));
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -88,31 +91,20 @@ export default function ReporteDiario() {
     const esSuper = rol === 'SUPERVISION';
     const esEval  = rol === 'EVALUADOR_RIESGO';
 
+    // Áreas a mostrar: área propia del rol + extras asignadas
+    const areaDefault = AREA_DEFAULT[rol] || null;
+    const areasExtra  = (user?.areasReporteExtra || '').split(',').filter(Boolean);
+    const todasAreas  = areaDefault
+        ? [areaDefault, ...areasExtra.filter(a => a !== areaDefault)]
+        : areasExtra;
+
     // ── Estado: vista propia (no admin) ──────────────────────────────────────
-    const [fechaPropia, setFechaPropia]   = useState(hoyISO());
-    const [datosAuto,   setDatosAuto]     = useState({});
-    const [cargandoAuto, setCargandoAuto] = useState(false);
+    const [fechaPropia, setFechaPropia] = useState(hoyISO());
 
     // ── Estado: campos manuales (oficios de registro + nuevos campos manual) ──
     // manualesGuardados: valores confirmados (afectan totales)
     // manualesEditando:  valores en edición (solo afectan inputs)
-    const CAMPOS_MANUALES_KEYS = [
-        // Supervisión manuales
-        'firmasRecabadasSuper', 'entrevistaEncuadreSuper', 'calendarioSuper',
-        'capturaCarpetas', 'capturaOficiosImposicion', 'audienciasTTA',
-        // Evaluación — todos manuales
-        'oficiosRegistros',
-        'opinionTecnicaFC', 'opinionTecnicaFF',
-        'negacionesFC', 'negacionesFF',
-        'informesFC', 'informesFF',
-        'firmasRecabadasEval', 'entrevistaEncuadreEval', 'entrevistaEvaluacionEval',
-        'calendarioEval', 'capturaCarpetasEval', 'capturaOficiosImposicionEval',
-        // Correspondencia
-        'totalOficiosRecibidos', 'nuevosCasosMC', 'nuevosCasosSCP',
-        'sobreseimientos', 'levantamientoMedida', 'oficiosDiversosCorr',
-        'firmasRecabadasCorr', 'entrevistaEncuadreCorr', 'calendarioCorr',
-        'capturaCarpetasCorr', 'capturaOficiosImposicionCorr',
-    ];
+    const CAMPOS_MANUALES_KEYS = TODOS_CAMPOS.map(c => c.key);
     const initManuales = () => Object.fromEntries(CAMPOS_MANUALES_KEYS.map(k => [k, 0]));
     const [manualesGuardados, setManualesGuardados] = useState(initManuales);
     const [manualesEditando,  setManualesEditando]  = useState(initManuales);
@@ -124,18 +116,6 @@ export default function ReporteDiario() {
     const [observacionesGuardadas, setObservacionesGuardadas] = useState('');
     // legacy alias para no romper referencias internas a oficiosGuardados
     const oficiosGuardados = manualesGuardados['oficiosRegistros'] ?? 0;
-
-    useEffect(() => {
-        if (esAdmin || esCorr || !user?.zona) return;
-        setCargandoAuto(true);
-        getReporteAutomatico(fechaPropia, user.zona)
-            .then(res => {
-                if (res.data.ok) setDatosAuto(mapearCuentas(res.data.data || {}));
-                else setDatosAuto({});
-            })
-            .catch(() => { setDatosAuto({}); showToast('Error al cargar el reporte diario.', 'error'); })
-            .finally(() => setCargandoAuto(false));
-    }, [esAdmin, fechaPropia, user?.zona]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Carga valores manuales al cambiar la fecha (para evaluador, supervisión y correspondencia)
     useEffect(() => {
@@ -233,9 +213,9 @@ export default function ReporteDiario() {
             if (resSeg.data.ok) {
                 const rawPorZona = resSeg.data.data || {};
                 const nuevo = {};
-                ZONAS.forEach(z => { nuevo[z] = mapearCuentas(rawPorZona[z] || {}); });
+                ZONAS.forEach(z => { nuevo[z] = mapearCuentas(); });
                 if (rawPorZona['SIN_ZONA']) {
-                    nuevo['SIN_ZONA'] = mapearCuentas(rawPorZona['SIN_ZONA']);
+                    nuevo['SIN_ZONA'] = mapearCuentas();
                 }
                 setConsolidado(nuevo);
             }
@@ -378,37 +358,18 @@ export default function ReporteDiario() {
     };
 
     // ── Render sección ────────────────────────────────────────────────────────
-    const renderSeccion = (titulo, campos, color, esSoloManual = false) => {
-        const totalAuto   = campos.filter(c => !c.manual).reduce((s, c) => s + (datosAuto[c.key] || 0), 0);
-        const totalManual = campos.filter(c => c.manual).reduce((s, c) => s + (manualesGuardados[c.key] || 0), 0);
-        const total = totalAuto + totalManual;
+    const renderSeccion = (titulo, campos, color, key) => {
+        const total = campos.reduce((s, c) => s + (manualesGuardados[c.key] || 0), 0);
         return (
-            <div className="rd-seccion" style={{ '--rd-color': color }}>
+            <div key={key || titulo} className="rd-seccion" style={{ '--rd-color': color }}>
                 <div className="rd-seccion-titulo">
                     <span className="rd-seccion-barra" />
                     {titulo}
                     <span className="rd-seccion-total-badge">{total} registros</span>
                 </div>
-                {campos.some(c => !c.manual) && (
-                    <div className="rd-campos-grid">
-                        {campos.filter(c => !c.manual).map(c => {
-                            const val = datosAuto[c.key] || 0;
-                            return (
-                                <div key={c.key} className={`rd-campo rd-campo-readonly ${val > 0 ? 'rd-campo-activo' : ''}`}>
-                                    <label>{c.label}</label>
-                                    <div className="rd-valor-auto">
-                                        {cargandoAuto ? <span className="rd-cargando-mini">…</span> : <span className="rd-num-grande">{val}</span>}
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                )}
-                {campos.some(c => c.manual) && (
-                    <div className="rd-campos-manuales-fila">
-                        {campos.filter(c => c.manual).map(c => renderCampoManual(c))}
-                    </div>
-                )}
+                <div className="rd-campos-manuales-fila">
+                    {campos.map(c => renderCampoManual(c))}
+                </div>
             </div>
         );
     };
@@ -452,19 +413,27 @@ export default function ReporteDiario() {
     );
 
     // ── Chips resumen ─────────────────────────────────────────────────────────
-    const resumenEvalChips = (datos, manuales = {}) => {
+    const AREA_CAMPOS_MAP = {
+        SUPERVISION:    { titulo: 'Supervisión',           campos: CAMPOS_SUPERVISION,    color: '#1565c0' },
+        EVALUACION:     { titulo: 'Evaluación de Riesgos', campos: CAMPOS_EVALUACION,     color: '#e65100' },
+        CORRESPONDENCIA:{ titulo: 'Correspondencia',       campos: CAMPOS_CORRESPONDENCIA, color: '#2d6a4f' },
+    };
+
+    const resumenEvalChips = (manuales = {}) => {
         const m = k => manuales[k] || 0;
         const fc = m('opinionTecnicaFC') + m('negacionesFC') + m('informesFC');
         const ff = m('opinionTecnicaFF') + m('negacionesFF') + m('informesFF');
-        const camposRol = esSuper ? CAMPOS_SUPERVISION : esEval ? CAMPOS_EVALUACION : esCorr ? CAMPOS_CORRESPONDENCIA : TODOS_CAMPOS;
-        const total = camposRol.reduce((s, c) => s + (c.manual ? (manuales[c.key] || 0) : (datos[c.key] || 0)), 0);
+        const camposParaTotal = todasAreas.length > 0
+            ? todasAreas.flatMap(a => AREA_CAMPOS_MAP[a]?.campos || [])
+            : TODOS_CAMPOS;
+        const total = camposParaTotal.reduce((s, c) => s + (manuales[c.key] || 0), 0);
         return (
             <div className="rd-eval-resumen">
                 <div className="rd-eval-chip rd-eval-chip-total">
                     <span className="rd-eval-chip-label">Total General</span>
                     <span className="rd-eval-chip-val">{total}</span>
                 </div>
-                {esEval && <>
+                {todasAreas.includes('EVALUACION') && <>
                     <div className="rd-eval-chip rd-eval-chip-fc">
                         <span className="rd-eval-chip-label">Evaluación de Riesgos F.C.</span>
                         <span className="rd-eval-chip-val">{fc}</span>
@@ -487,21 +456,18 @@ export default function ReporteDiario() {
                         <i className="bi bi-clipboard-data-fill" /> Reporte Diario
                     </h2>
                     <p className="rd-subtitulo">
-                        Actividades registradas automáticamente desde seguimientos
+                        Registro manual de actividades diarias
                     </p>
                 </div>
             </div>
 
-            {/* ── Vista propia: SUPERVISION / EVALUADOR_RIESGO ─────────────── */}
-            {(esSuper || esEval) && (
+            {/* ── Vista propia: SUPERVISION / EVALUADOR_RIESGO (y extras) ─── */}
+            {todasAreas.length > 0 && !esAdmin && (
                 <div className="rd-card rd-card-form">
                     <div className="rd-card-titulo">
                         <i className="bi bi-bar-chart-fill" />
                         Mis actividades del día
                         <span className="rd-badge-zona">{user?.zona}</span>
-                        <span className="rd-badge-auto">
-                            <i className="bi bi-lightning-charge-fill" /> Automático
-                        </span>
                     </div>
 
                     <div className="rd-fecha-resumen">
@@ -515,16 +481,15 @@ export default function ReporteDiario() {
                                 className="rd-fecha-input"
                             />
                         </div>
-                        <p className="rd-info-auto">
-                            <i className="bi bi-info-circle" />
-                            Los conteos se calculan automáticamente a partir de los seguimientos registrados en el sistema.
-                        </p>
                     </div>
 
-                    {resumenEvalChips(datosAuto, manualesGuardados)}
+                    {resumenEvalChips(manualesGuardados)}
 
-                    {esSuper && renderSeccion('Supervisión',           CAMPOS_SUPERVISION, '#1565c0')}
-                    {esEval  && renderSeccion('Evaluación de Riesgos', CAMPOS_EVALUACION,  '#e65100')}
+                    {todasAreas.map(area => {
+                        const cfg = AREA_CAMPOS_MAP[area];
+                        if (!cfg) return null;
+                        return renderSeccion(cfg.titulo, cfg.campos, cfg.color, area);
+                    })}
 
                     {renderGuardarGeneral()}
                 </div>
@@ -622,7 +587,7 @@ export default function ReporteDiario() {
                                     />
                                 </div>
                             </div>
-                            {resumenEvalChips({}, manualesGuardados)}
+                            {resumenEvalChips(manualesGuardados)}
                             {renderSeccion('Correspondencia', CAMPOS_CORRESPONDENCIA, '#2d6a4f')}
                             {renderGuardarGeneral()}
                         </div>
@@ -793,13 +758,11 @@ export default function ReporteDiario() {
                     {/* Chips resumen global */}
                     {(() => {
                         const todasZonas = [...ZONAS, ...(consolidado['SIN_ZONA'] ? ['SIN_ZONA'] : [])];
-                        const sumaAuto = {};
                         const sumaManual = {};
                         TODOS_CAMPOS.forEach(c => {
-                            sumaAuto[c.key]   = todasZonas.reduce((s, z) => s + (consolidado[z]?.[c.key] || 0), 0);
                             sumaManual[c.key] = todasZonas.reduce((s, z) => s + (consolidadoRD[z]?.[c.key] || 0), 0);
                         });
-                        return resumenEvalChips(sumaAuto, sumaManual);
+                        return resumenEvalChips(sumaManual);
                     })()}
 
                     <div className="rd-tabla-wrap">

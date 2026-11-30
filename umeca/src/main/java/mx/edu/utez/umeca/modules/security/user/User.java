@@ -62,6 +62,10 @@ public class User extends BaseEntity implements UserDetails {
     @Column(name = "identificador", unique = true, length = 20)
     private String identificador;
 
+    // Áreas de reporte diario extra (comma-separated: SUPERVISION, EVALUACION, CORRESPONDENCIA)
+    @Column(name = "areas_reporte_extra", length = 100)
+    private String areasReporteExtra;
+
     @Column(name = "reset_token", length = 100)
     private String resetToken;
 

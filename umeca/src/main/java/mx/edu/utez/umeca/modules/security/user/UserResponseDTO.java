@@ -24,6 +24,7 @@ public class UserResponseDTO {
     private String identificador;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String areasReporteExtra;
 
     public static UserResponseDTO from(User u) {
         UserResponseDTO dto = new UserResponseDTO();
@@ -42,6 +43,7 @@ public class UserResponseDTO {
         dto.setIdentificador(u.getIdentificador());
         dto.setCreatedAt(u.getCreatedAt());
         dto.setUpdatedAt(u.getUpdatedAt());
+        dto.setAreasReporteExtra(u.getAreasReporteExtra());
         return dto;
     }
 }

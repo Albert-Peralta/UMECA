@@ -141,6 +141,16 @@ public class UserService implements UserDetailsService {
         }).orElse(new ApiResponse(false, "Usuario no encontrado"));
     }
 
+    // ── Áreas de reporte extra ───────────────────────────
+    @Transactional
+    public ApiResponse updateAreasReporte(Long id, String areas) {
+        return userRepository.findById(id).map(u -> {
+            u.setAreasReporteExtra(areas.isBlank() ? null : areas);
+            userRepository.save(u);
+            return new ApiResponse(true, "Áreas de reporte actualizadas");
+        }).orElse(new ApiResponse(false, "Usuario no encontrado"));
+    }
+
     // ── Activar / Desactivar ─────────────────────────────
     @Transactional
     public ApiResponse toggleActivo(Long id) {

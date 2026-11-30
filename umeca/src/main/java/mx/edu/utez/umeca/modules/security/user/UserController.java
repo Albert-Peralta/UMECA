@@ -77,4 +77,12 @@ public class UserController {
                     ? ResponseEntity.status(403).body(response)
                     : ResponseEntity.status(404).body(response);
     }
+
+    @PatchMapping("/{id}/areas-reporte")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRADOR','ROLE_SUPERADMIN')")
+    public ResponseEntity<ApiResponse> updateAreasReporte(@PathVariable Long id,
+                                                          @RequestBody java.util.Map<String, String> body) {
+        ApiResponse response = userService.updateAreasReporte(id, body.getOrDefault("areasReporteExtra", ""));
+        return response.isOk() ? ResponseEntity.ok(response) : ResponseEntity.badRequest().body(response);
+    }
 }

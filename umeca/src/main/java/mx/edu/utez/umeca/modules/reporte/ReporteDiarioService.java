@@ -93,6 +93,18 @@ public class ReporteDiarioService {
             r.setUsuario(user);
         }
         switch (campo) {
+            // Supervisión — todos manuales
+            case "oficiosEmitidosCSP"        -> r.setOficiosEmitidosCSP(valor);
+            case "oficiosEmitidosDiversos"   -> r.setOficiosEmitidosDiversos(valor);
+            case "reportesIncumplimiento"    -> r.setReportesIncumplimiento(valor);
+            case "reportesNoPresentacion"    -> r.setReportesNoPresentacion(valor);
+            case "solicitudesColaboracion"   -> r.setSolicitudesColaboracion(valor);
+            case "solicitudesInfoJuez"       -> r.setSolicitudesInfoJuez(valor);
+            case "solicitudesInfoMP"         -> r.setSolicitudesInfoMP(valor);
+            case "informeFinal"              -> r.setInformeFinal(valor);
+            case "canalizaciones"            -> r.setCanalizaciones(valor);
+            case "visitasDomiciliarias"      -> r.setVisitasDomiciliarias(valor);
+            case "llamadasTelefonicas"       -> r.setLlamadasTelefonicas(valor);
             case "audienciasTTA"             -> r.setAudienciasTTA(valor);
             case "firmasRecabadasSuper"       -> r.setFirmasRecabadasSuper(valor);
             case "entrevistaEncuadreSuper"   -> r.setEntrevistaEncuadreSuper(valor);
@@ -111,6 +123,7 @@ public class ReporteDiarioService {
             case "calendarioEval"                 -> r.setCalendarioEval(valor);
             case "capturaCarpetasEval"            -> r.setCapturaCarpetasEval(valor);
             case "capturaOficiosImposicionEval"   -> r.setCapturaOficiosImposicionEval(valor);
+            case "cierreCarpetas"                 -> r.setCierreCarpetas(valor);
             case "totalOficiosRecibidos"          -> r.setTotalOficiosRecibidos(valor);
             case "nuevosCasosMC"                  -> r.setNuevosCasosMC(valor);
             case "nuevosCasosSCP"                 -> r.setNuevosCasosSCP(valor);

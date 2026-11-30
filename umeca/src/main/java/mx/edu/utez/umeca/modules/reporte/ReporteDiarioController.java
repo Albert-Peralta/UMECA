@@ -77,7 +77,7 @@ public class ReporteDiarioController {
 
     /** Guarda solo el campo oficiosRegistros (campo manual para el evaluador) */
     @PatchMapping("/oficios-registro")
-    @PreAuthorize("hasAnyRole('SUPERADMIN','EVALUADOR_RIESGO','ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('SUPERADMIN','SUPERVISION','EVALUADOR_RIESGO','ADMINISTRADOR','CORRESPONDENCIA')")
     public ResponseEntity<ApiResponse> actualizarOficiosRegistro(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
             @RequestParam int valor) {

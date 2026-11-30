@@ -71,6 +71,7 @@ public class AuthService {
             data.put("primerLogin", user.isPrimerLogin());
             data.put("modulosExtra", moduloExtraRepository.findByUsuarioId(user.getId())
                     .stream().map(UsuarioModuloExtraDTO::from).toList());
+            data.put("areasReporteExtra", user.getAreasReporteExtra() != null ? user.getAreasReporteExtra() : "");
 
             return new ApiResponse(true, "Inicio de sesión exitoso", data);
 

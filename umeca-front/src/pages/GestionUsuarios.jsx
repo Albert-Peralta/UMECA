@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { getUsuarios, crearUsuario, actualizarUsuario, toggleUsuario } from '../api/usuariosApi';
 import { exportarBackupZip } from '../api/backupApi';
 import { getModulosExtra, guardarModulosExtra } from '../api/modulosExtraApi';
+import { updateAreasReporte } from '../api/usuariosApi';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import './GestionUsuarios.css';
@@ -116,15 +117,32 @@ const GestionUsuarios = () => {
     const [usuarioModulos, setUsuarioModulos] = useState(null); // { id, nombre, rol }
     const [modulosActivos, setModulosActivos] = useState([]); // [{ modulo, puedeVer, puedeCrear, puedeEditar }]
     const [guardandoModulos, setGuardandoModulos] = useState(false);
+    const [areasReporteLocal, setAreasReporteLocal] = useState([]); // ['SUPERVISION','EVALUACION','CORRESPONDENCIA']
+
+    // Área de reporte por defecto para cada rol
+    const AREA_DEFAULT_ROL = { SUPERVISION: 'SUPERVISION', EVALUADOR_RIESGO: 'EVALUACION', CORRESPONDENCIA: 'CORRESPONDENCIA' };
+    const TODAS_AREAS_RD = [
+        { key: 'SUPERVISION',    label: 'Supervisión' },
+        { key: 'EVALUACION',     label: 'Evaluación de Riesgos' },
+        { key: 'CORRESPONDENCIA',label: 'Correspondencia' },
+    ];
 
     const abrirModulos = async (u) => {
         setUsuarioModulos(u);
         setShowModulos(true);
+        const extras = (u.areasReporteExtra || '').split(',').filter(Boolean);
+        setAreasReporteLocal(extras);
         try {
             const res = await getModulosExtra(u.id);
             if (res.data.ok) setModulosActivos(res.data.data || []);
             else setModulosActivos([]);
         } catch { setModulosActivos([]); }
+    };
+
+    const toggleAreaReporte = (key) => {
+        setAreasReporteLocal(prev =>
+            prev.includes(key) ? prev.filter(a => a !== key) : [...prev, key]
+        );
     };
 
     const toggleModulo = (modulo) => {
@@ -161,12 +179,16 @@ const GestionUsuarios = () => {
     const handleGuardarModulos = async () => {
         setGuardandoModulos(true);
         try {
-            const res = await guardarModulosExtra(usuarioModulos.id, modulosActivos);
-            if (res.data.ok) {
+            const [resModulos, resAreas] = await Promise.all([
+                guardarModulosExtra(usuarioModulos.id, modulosActivos),
+                updateAreasReporte(usuarioModulos.id, areasReporteLocal.join(',')),
+            ]);
+            if (resModulos.data.ok && resAreas.data.ok) {
                 showToast('Módulos actualizados correctamente');
                 setShowModulos(false);
+                cargarUsuarios();
             } else {
-                showToast(res.data.message || 'Error al guardar', 'error');
+                showToast((resModulos.data.ok ? resAreas.data.message : resModulos.data.message) || 'Error al guardar', 'error');
             }
         } catch { showToast('Error al conectar con el servidor', 'error'); }
         finally { setGuardandoModulos(false); }
@@ -682,6 +704,36 @@ const GestionUsuarios = () => {
                             ))}
                         </div>
                     </div>
+
+                        {/* Sección: áreas de Reporte Diario */}
+                        {AREA_DEFAULT_ROL[usuarioModulos.rol] && (() => {
+                            const areaPropia = AREA_DEFAULT_ROL[usuarioModulos.rol];
+                            const areasDisponibles = TODAS_AREAS_RD.filter(a => a.key !== areaPropia);
+                            return (
+                                <div className="gu-modulos-seccion">
+                                    <div className="gu-modulos-seccion-titulo">
+                                        <i className="bi bi-clipboard-data-fill"></i> Áreas en Reporte Diario
+                                        <span className="gu-modulos-seccion-sub">Secciones visibles además de la propia</span>
+                                    </div>
+                                    <div className="gu-modulo-fila gu-modulo-fila-base" style={{ opacity: 0.6, pointerEvents: 'none' }}>
+                                        <div className="gu-modulo-base-left">
+                                            <i className="bi bi-check-circle-fill" style={{ color: '#16a34a', fontSize: 15 }}></i>
+                                            <span className="gu-modulo-label">{TODAS_AREAS_RD.find(a => a.key === areaPropia)?.label} <small style={{ color: '#6b7280' }}>(área propia)</small></span>
+                                        </div>
+                                    </div>
+                                    {areasDisponibles.map(({ key, label }) => (
+                                        <div key={key} className={`gu-modulo-fila gu-modulo-fila-extra${areasReporteLocal.includes(key) ? ' activo' : ''}`}>
+                                            <label className="gu-modulo-check">
+                                                <input type="checkbox"
+                                                    checked={areasReporteLocal.includes(key)}
+                                                    onChange={() => toggleAreaReporte(key)} />
+                                                <span className="gu-modulo-label">{label}</span>
+                                            </label>
+                                        </div>
+                                    ))}
+                                </div>
+                            );
+                        })()}
 
                     <div className="gu-modal-actions">
                         <button className="gu-btn-cancelar" onClick={() => setShowModulos(false)}>Cancelar</button>
