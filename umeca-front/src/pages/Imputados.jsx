@@ -74,6 +74,7 @@ const Imputados = ({ onNavigarEntrevista }) => {
     const [cumplimientoFiltro, setCumplimientoFiltro] = useState('TODAS');
     const [tipoMedidaFiltro, setTipoMedidaFiltro] = useState('TODAS');
     const [estadoMedidaFiltro, setEstadoMedidaFiltro] = useState('TODAS');
+    const [soloMisExpedientes, setSoloMisExpedientes] = useState(false);
 
     const [showPerfil, setShowPerfil] = useState(false);
     const [perfil, setPerfil] = useState(null);
@@ -367,6 +368,7 @@ const Imputados = ({ onNavigarEntrevista }) => {
             if (tipoMedidaFiltro === 'MC'  && i.tipoMedidaActiva !== 'MEDIDA_CAUTELAR')       return false;
             if (tipoMedidaFiltro === 'SCP' && i.tipoMedidaActiva !== 'SUSPENSION_CONDICIONAL') return false;
             if (estadoMedidaFiltro !== 'TODAS' && i.estadoMedidaActiva !== estadoMedidaFiltro) return false;
+            if (soloMisExpedientes && i.usuarioExpedienteId !== user?.id) return false;
             return (
                 i.nombreCompleto?.toLowerCase().includes(busqueda.toLowerCase()) ||
                 i.causaPenal?.toLowerCase().includes(busqueda.toLowerCase()) ||
@@ -602,14 +604,14 @@ const Imputados = ({ onNavigarEntrevista }) => {
             <div className="imp-tabs">
                 <button
                     className={`imp-tab${tabVista === 'activos' ? ' imp-tab-activa' : ''}`}
-                    onClick={() => { setTabVista('activos'); setPagina(1); setBusqueda(''); setCumplimientoFiltro('TODAS'); setTipoMedidaFiltro('TODAS'); setEstadoMedidaFiltro('TODAS'); setZonaFiltro('TODAS'); }}
+                    onClick={() => { setTabVista('activos'); setPagina(1); setBusqueda(''); setCumplimientoFiltro('TODAS'); setTipoMedidaFiltro('TODAS'); setEstadoMedidaFiltro('TODAS'); setZonaFiltro('TODAS'); setSoloMisExpedientes(false); }}
                 >
                     <i className="bi bi-person-check"></i> Activos
                     <span className="imp-tab-count">{totalActivos}</span>
                 </button>
                 <button
                     className={`imp-tab${tabVista === 'cerrados' ? ' imp-tab-activa imp-tab-cerrada' : ''}`}
-                    onClick={() => { setTabVista('cerrados'); setPagina(1); setBusqueda(''); setCumplimientoFiltro('TODAS'); setTipoMedidaFiltro('TODAS'); setEstadoMedidaFiltro('TODAS'); setZonaFiltro('TODAS'); }}
+                    onClick={() => { setTabVista('cerrados'); setPagina(1); setBusqueda(''); setCumplimientoFiltro('TODAS'); setTipoMedidaFiltro('TODAS'); setEstadoMedidaFiltro('TODAS'); setZonaFiltro('TODAS'); setSoloMisExpedientes(false); }}
                 >
                     <i className="bi bi-folder-x"></i> Cierre de Carpeta
                     <span className="imp-tab-count">{totalCerrados}</span>
@@ -706,6 +708,14 @@ const Imputados = ({ onNavigarEntrevista }) => {
                     </select>
                     <i className="bi bi-chevron-down imp-select-chevron"></i>
                 </div>
+                <button
+                    className={`imp-btn-mis-exp${soloMisExpedientes ? ' imp-btn-mis-exp--activo' : ''}`}
+                    onClick={() => { setSoloMisExpedientes(v => !v); setPagina(1); }}
+                    title="Mostrar solo los expedientes asignados a mí"
+                >
+                    <i className="bi bi-folder-fill" />
+                    Mis expedientes
+                </button>
                 </div>
             </div>
 

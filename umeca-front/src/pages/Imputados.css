@@ -1223,7 +1223,7 @@
 .imp-search-grow { flex: 1; min-width: 200px; max-width: none; }
 .imp-search-grow input { width: 100%; }
 .zona-pills { flex-wrap: wrap; }
-.imp-selects-group { display: flex; gap: 8px; align-items: center; }
+.imp-selects-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
 /* ── Tab Cierre de Carpeta ─────────────────────────────────────────────── */
 .imp-tab-cerrada.imp-tab-activa {
@@ -1701,6 +1701,32 @@
 .imp-select-wrap--activo .imp-select-filtro {
     color: var(--pill-color, #1a3a5c);
     font-weight: 700;
+}
+
+.imp-btn-mis-exp {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1.5px solid #c7d2e0;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #eef2f7, #e2e8f0);
+    font-size: 11px;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+}
+.imp-btn-mis-exp:hover {
+    border-color: #94a3b8;
+    background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+}
+.imp-btn-mis-exp--activo {
+    border-color: #ea580c;
+    background: linear-gradient(135deg, #fff3ed, #ffe8d6);
+    color: #ea580c;
 }
 
 /* iconos decorativos — no interceptan clics */
