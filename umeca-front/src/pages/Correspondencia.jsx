@@ -959,15 +959,17 @@ export default function Correspondencia({ resetKey = 0 }) {
             )}
 
             {/* Barra de búsqueda + contador hoy + botones */}
-            <div className="corr-header-search" style={{ position: 'relative' }}>
-                <i className="bi bi-search corr-search-icon" />
-                <input
-                    className="corr-buscar"
-                    placeholder="Buscar por turno, oficio, remitente, asunto o asignado..."
-                    value={buscar}
-                    onChange={e => { setBuscar(e.target.value); setPagina(1); }}
-                />
-                {buscar && <button onClick={() => { setBuscar(''); setPagina(1); }} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: '#e5e7eb', border: 'none', cursor: 'pointer', color: '#6b7280', fontSize: 11, lineHeight: 1, padding: 0, width: 18, height: 18, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }} title="Limpiar búsqueda"><i className="bi bi-x-lg" /></button>}
+            <div className="corr-header-search">
+                <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: 1, minWidth: 0 }}>
+                    <i className="bi bi-search corr-search-icon" />
+                    <input
+                        className="corr-buscar"
+                        placeholder="Buscar por turno, oficio, remitente, asunto o asignado..."
+                        value={buscar}
+                        onChange={e => { setBuscar(e.target.value); setPagina(1); }}
+                    />
+                    {buscar && <button onClick={() => { setBuscar(''); setPagina(1); }} style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', background: '#e5e7eb', border: 'none', cursor: 'pointer', color: '#6b7280', fontSize: 11, lineHeight: 1, padding: 0, width: 18, height: 18, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }} title="Limpiar búsqueda"><i className="bi bi-x-lg" /></button>}
+                </div>
                 <select
                     className="corr-filtro-prioridad"
                     value={filtroPrioridad}

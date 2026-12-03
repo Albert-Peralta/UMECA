@@ -264,11 +264,15 @@ const FormularioEntrevista = ({ onCancelar, onGuardado }) => {
     }, []);
 
     // Busca imputados en tiempo real mientras el usuario escribe
-    useEffect(() => {
-        if (impBusq.trim().length < 2) { setImpOpts([]); return; }
-        getImputados(impBusq.trim()).then(res => {
+    const ejecutarBusqueda = (termino) => {
+        if (!termino || termino.trim().length < 2) { setImpOpts([]); return; }
+        getImputados(termino.trim()).then(res => {
             if (res.data.ok) setImpOpts((res.data.data || []).filter(i => !i.fallecido && !i.carpetaCerrada));
         }).catch(() => {});
+    };
+    useEffect(() => {
+        ejecutarBusqueda(impBusq);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [impBusq]);
 
     // Detecta si el imputado ya existe al llenar nombre + apellido paterno sin seleccionar del buscador
@@ -604,7 +608,11 @@ const FormularioEntrevista = ({ onCancelar, onGuardado }) => {
                                 <strong>Este imputado ya está registrado en el sistema.</strong>
                                 <span> Selecciónalo desde el buscador para vincularlo a su expediente existente.</span>
                             </div>
-                            <button className="fev-btn-limpiar" onClick={() => setImpBusq(`${form.nombre} ${form.apPaterno}`)}>
+                            <button className="fev-btn-limpiar" onClick={() => {
+                                const termino = `${form.nombre} ${form.apPaterno}`.trim();
+                                setImpBusq(termino);
+                                ejecutarBusqueda(termino);
+                            }}>
                                 <i className="bi bi-search"></i> Buscar
                             </button>
                         </div>

@@ -364,15 +364,17 @@ const Imputados = ({ onNavigarEntrevista }) => {
             if (zonaFiltro !== 'TODAS' && i.zona !== zonaFiltro) return false;
             if (cumplimientoFiltro === 'CUMPLIMIENTO'   && i.cumplimientoMedidaActiva !== 'CUMPLIMIENTO')   return false;
             if (cumplimientoFiltro === 'INCUMPLIMIENTO' && i.cumplimientoMedidaActiva !== 'INCUMPLIMIENTO') return false;
-            if (cumplimientoFiltro === 'SIN_ESTATUS'    && !(i.tipoMedidaActiva && !i.cumplimientoMedidaActiva)) return false;
-            if (tipoMedidaFiltro === 'MC'  && i.tipoMedidaActiva !== 'MEDIDA_CAUTELAR')       return false;
+            if (cumplimientoFiltro === 'SIN_ESTATUS'    && i.cumplimientoMedidaActiva) return false;
+            if (tipoMedidaFiltro === 'MC'  && i.tipoMedidaActiva !== 'MEDIDA_CAUTELAR')        return false;
             if (tipoMedidaFiltro === 'SCP' && i.tipoMedidaActiva !== 'SUSPENSION_CONDICIONAL') return false;
-            if (estadoMedidaFiltro !== 'TODAS' && i.estadoMedidaActiva !== estadoMedidaFiltro) return false;
+            if (estadoMedidaFiltro !== 'TODAS' && (i.estadoMedidaActiva ?? null) !== estadoMedidaFiltro) return false;
             if (soloMisExpedientes && i.usuarioExpedienteId !== user?.id) return false;
+            if (!busqueda.trim()) return true;
+            const q = busqueda.toLowerCase();
             return (
-                i.nombreCompleto?.toLowerCase().includes(busqueda.toLowerCase()) ||
-                i.causaPenal?.toLowerCase().includes(busqueda.toLowerCase()) ||
-                i.delito?.toLowerCase().includes(busqueda.toLowerCase())
+                (i.nombreCompleto?.toLowerCase().includes(q)) ||
+                (i.causaPenal?.toLowerCase().includes(q)) ||
+                (i.delito?.toLowerCase().includes(q))
             );
         })
         .sort((a, b) => {

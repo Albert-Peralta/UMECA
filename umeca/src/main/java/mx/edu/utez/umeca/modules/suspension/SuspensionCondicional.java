@@ -4,8 +4,11 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import mx.edu.utez.umeca.kernel.BaseEntity;
+import mx.edu.utez.umeca.modules.medidacautelar.ObservacionMedida;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -47,6 +50,9 @@ public class SuspensionCondicional extends BaseEntity {
     /** Año de la hoja del Excel (2018, 2019, …) */
     @Column(name = "anio")
     private Integer anio;
+
+    @OneToMany(mappedBy = "suspension", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ObservacionMedida> observacionesList = new ArrayList<>();
 
     public enum Fuero {
         FEDERAL, ESTATAL

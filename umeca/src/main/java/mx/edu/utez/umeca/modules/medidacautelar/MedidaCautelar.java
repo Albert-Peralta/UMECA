@@ -255,4 +255,7 @@ public class MedidaCautelar extends BaseEntity {
 
     @OneToMany(mappedBy = "medida", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SeguimientoMedida> seguimientos = new ArrayList<>();
+
+    @OneToMany(mappedBy = "medida", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ObservacionMedida> observacionesList = new ArrayList<>();
 }
